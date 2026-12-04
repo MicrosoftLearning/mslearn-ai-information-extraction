@@ -1,7 +1,7 @@
 ---
 lab:
   title: Create a knowledge mining solution
-  description: Use Azure AI Search to extract key information from documents and make it easier to search and analyze.
+  description: Use Foundry IQ (Azure AI Search) to extract key information from documents and make it easier to search and analyze.
   duration: 40
   level: 200
   islab: true
@@ -12,7 +12,7 @@ lab:
 
 # Create a knowledge mining solution
 
-In this exercise, you use Azure AI Search to create a knowledge mining solution that indexes a set of travel brochure documents. The indexing process uses AI skills to extract key information from the documents, and you'll create a Python client application to search the index.
+In this exercise, you use Foundry IQ (Azure AI Search) to create a knowledge mining solution that indexes a set of travel brochure documents. The indexing process uses AI skills to extract key information from the documents, and you'll create a Python client application to search the index.
 
 This exercise takes approximately **40** minutes.
 
@@ -20,10 +20,10 @@ This exercise takes approximately **40** minutes.
 
 The solution requires multiple resources in your Azure subscription, all created in the same region.
 
-### Create an Azure AI Search resource
+### Create a Foundry IQ (Azure AI Search) resource
 
 1. In a web browser, open the [Azure portal](https://portal.azure.com) at `https://portal.azure.com` and sign in with your Azure credentials.
-1. Select the **&#65291;Create a resource** button, search for `Azure AI Search`, and create an **Azure AI Search** resource with the following settings:
+1. Select the **&#65291;Create a resource** button, search for `Foundry IQ (Azure AI Search)`, and create a **Foundry IQ (Azure AI Search)** resource with the following settings:
     - **Subscription**: *Your Azure subscription*
     - **Resource group**: *Create or select a resource group*
     - **Service name**: *A valid name for your search resource*
@@ -36,9 +36,9 @@ The solution requires multiple resources in your Azure subscription, all created
 
 1. Return to the Azure portal home page and create a **Storage account** resource with the following settings:
     - **Subscription**: *Your Azure subscription*
-    - **Resource group**: *The same resource group as your Azure AI Search resource*
+    - **Resource group**: *The same resource group as your Foundry IQ (Azure AI Search) resource*
     - **Storage account name**: *A valid name for your storage resource*
-    - **Region**: *The same region as your Azure AI Search resource*
+    - **Region**: *The same region as your Foundry IQ (Azure AI Search) resource*
     - **Primary service**: Azure Blob Storage or Azure Data Lake Storage Gen 2
     - **Performance**: Standard
     - **Redundancy**: Locally-redundant storage (LRS)
@@ -52,7 +52,7 @@ Your knowledge mining solution will extract information from travel brochure doc
 1. Extract the downloaded *documents.zip* file and view the travel brochure files it contains.
 1. In the Azure portal, navigate to your storage account and select **Storage browser** in the navigation pane.
 1. In the storage browser, select **Blob containers**.
-1. In the toolbar, select **+ Container** and create a new container with the following settings:
+1. In the toolbar, select **+ Add container** and create a new container with the following settings:
     - **Name**: `documents`
     - **Anonymous access level**: Private (no anonymous access)
 1. Select the **documents** container, and use the **Upload** toolbar button to upload the .pdf files you extracted from **documents.zip**.
@@ -61,13 +61,14 @@ Your knowledge mining solution will extract information from travel brochure doc
 
 Now that you have the documents in place, you can create an indexer to use AI skills to extract information from them.
 
-1. In the Azure portal, browse to your Azure AI Search resource. On its **Overview** page, select **Import data**.
+1. In the Azure portal, browse to your Foundry IQ (Azure AI Search) resource. On its **Overview** page, select **Import data**.
 1. On the **Connect to your data** page, in the **Data Source** list, select **Azure Blob Storage**.
 1. Select **keyword search**. Then complete the data store details with the following values:
 
 1. On **Connect to your data** form set the following:
     - **Storage account**: *Your recently created storage account*
     - **Blob container**: Select the **documents** container.
+    - Under the **Access control** options disable the **Enable document-level permissions** option.
     - Leave the remaining options as their default values, and then select **Next**.
 
 1. On **Apply AI enrichments** set the following:
@@ -76,7 +77,7 @@ Now that you have the documents in place, you can create an indexer to use AI sk
     - Select **Extract text from images**, select the settings icon, ensure **Generate tags** and **Categorize content** are selected, and then select **Save**.
     - If it isn't already selected, choose the free Foundry Tools resource option, and then select **Next**.
 
-    > **Note**: The free Azure AI Services enrichment for Azure AI Search can be used to index a maximum of 20 documents. In a production solution, you should create and attach an Azure AI Services resource.
+    > **Note**: The free Azure AI Services enrichment for Foundry IQ (Azure AI Search) can be used to index a maximum of 20 documents. In a production solution, you should create and attach an Azure AI Services resource.
 
 1. On **Preview mappings** set the following configuration:
     - The fields are already mapped based on the options you selected in the previous step.
@@ -107,7 +108,7 @@ Now that you have the documents in place, you can create an indexer to use AI sk
 
 Now that you have an index, you can search it.
 
-1. Return to the **Overview** page for your Azure AI Search resource, and on the toolbar, select **Search explorer**.
+1. Return to the **Overview** page for your Foundry IQ (Azure AI Search) resource, and on the toolbar, select **Search explorer**.
 1. In Search explorer, in the **Query string** box, enter `*` (a single asterisk) and then select **Search**.
 
     This query retrieves all documents in the index in JSON format. Examine the results and note the fields for each document, which include document content, metadata, and enriched data extracted by the cognitive skills.
@@ -162,16 +163,16 @@ Now that you have an index, you can search it.
 
 ## Create a search client application
 
-Now that you have a useful index, you can query it from a Python client application using the Azure AI Search SDK.
+Now that you have a useful index, you can query it from a Python client application using the Foundry IQ (Azure AI Search) SDK.
 
 ### Get the endpoint and keys for your search resource
 
-1. In the Azure portal, return to the **Overview** page for your Azure AI Search resource. Note the **Url** value (e.g., `https://your_resource_name.search.windows.net`). This is the endpoint for your search resource.
+1. In the Azure portal, return to the **Overview** page for your Foundry IQ (Azure AI Search) resource. Note the **Url** value (e.g., `https://your_resource_name.search.windows.net`). This is the endpoint for your search resource.
 1. In the navigation pane on the left, expand **Settings** and view the **Keys** page. Note the **query** key — you'll need this for your client application.
 
-    > **Note**: Azure AI Search creates one default query key for the service. In the Azure portal, this default query key can appear with a blank name. This is expected behavior.
+    > **Note**: Foundry IQ (Azure AI Search) creates one default query key for the service. In the Azure portal, this default query key can appear with a blank name. This is expected behavior.
 
-### Prepare to use the Azure AI Search SDK
+### Prepare to use the Foundry IQ (Azure AI Search) SDK
 
 1. Start **Visual Studio Code**.
 1. Open the Command Palette (press **Ctrl+Shift+P**), type **Git: Clone**, and select it.
@@ -201,8 +202,8 @@ Now that you have a useful index, you can query it from a Python client applicat
 1. In the VS Code Explorer pane, open the **.env** file in **Labfiles/04-knowledge-mining**.
 
 1. Replace the following placeholder values:
-    - **your_search_endpoint**: *The endpoint for your Azure AI Search resource*
-    - **your_query_key**: *The query key for your Azure AI Search resource*
+    - **your_search_endpoint**: *The endpoint for your Foundry IQ (Azure AI Search) resource*
+    - **your_query_key**: *The query key for your Foundry IQ (Azure AI Search) resource*
     - **your_index_name**: *The name of your index (should be `margies-index`)*
 1. Save the file (**CTRL+S**).
 
@@ -236,10 +237,10 @@ The current **Import data** keyword search flow in the Azure portal doesn't crea
 
 ## Clean up
 
-If you've finished working with Azure AI Search, you should delete the resources you created in this exercise to avoid incurring unnecessary Azure costs.
+If you've finished working with Foundry IQ (Azure AI Search), you should delete the resources you created in this exercise to avoid incurring unnecessary Azure costs.
 
 1. In the [Azure portal](https://portal.azure.com), delete the resource group you created for this exercise.
 
 ## More information
 
-To learn more about Azure AI Search, see the [Azure AI Search documentation](https://docs.microsoft.com/azure/search/search-what-is-azure-search).
+To learn more about Foundry IQ (Azure AI Search), see the [Foundry IQ (Azure AI Search) documentation](https://docs.microsoft.com/azure/search/search-what-is-azure-search).

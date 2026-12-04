@@ -2,7 +2,7 @@
 
 Monitors a data folder for new or updated documents, extracts content using
 Azure Content Understanding, generates embeddings with Azure OpenAI, and
-indexes the results into Azure AI Search.
+indexes the results into Foundry IQ (Azure AI Search).
 
 Usage:
     python ingest-pipeline.py            Process new files once and exit
@@ -95,7 +95,7 @@ def get_pending_files(manifest):
 # -- Search index -----------------------------------------------------------
 
 def ensure_index(search_endpoint, search_key):
-    """Create or update the Azure AI Search index."""
+    """Create or update the Foundry IQ (Azure AI Search) index."""
     index_client = SearchIndexClient(
         endpoint=search_endpoint,
         credential=AzureKeyCredential(search_key),

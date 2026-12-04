@@ -1,7 +1,7 @@
 ---
 lab:
   title: Build an automated RAG ingestion pipeline with Content Understanding
-  description: Use Azure Content Understanding, Azure AI Search, and Azure OpenAI to build a continuous multimodal RAG ingestion pipeline.
+  description: Use Azure Content Understanding, Foundry IQ (Azure AI Search), and Azure OpenAI to build a continuous multimodal RAG ingestion pipeline.
   duration: 45
   level: 300
   islab: true
@@ -15,13 +15,13 @@ lab:
 
 Retrieval-augmented generation (RAG) is a method that enhances Large Language Models (LLMs) by integrating data from external knowledge sources. In production scenarios, new documents arrive continuously and must be extracted, embedded, and indexed so they're available for search in near real-time.
 
-In this exercise, you'll build an automated RAG ingestion pipeline that uses Azure Content Understanding to extract content from multimodal documents, embeds the content using Azure OpenAI, and indexes it in Azure AI Search. The pipeline tracks which files have already been processed and can run in **watch mode** to automatically detect and ingest new documents as they arrive. You'll finish by creating a conversational agent that answers questions grounded in your indexed data.
+In this exercise, you'll build an automated RAG ingestion pipeline that uses Azure Content Understanding to extract content from multimodal documents, embeds the content using Azure OpenAI, and indexes it in Foundry IQ (Azure AI Search). The pipeline tracks which files have already been processed and can run in **watch mode** to automatically detect and ingest new documents as they arrive. You'll finish by creating a conversational agent that answers questions grounded in your indexed data.
 
 This exercise takes approximately **45** minutes.
 
 ## Create Azure resources
 
-You need several Azure resources for this pipeline: a Microsoft Foundry resource (for Content Understanding and Azure OpenAI), and an Azure AI Search resource.
+You need several Azure resources for this pipeline: a Microsoft Foundry resource (for Content Understanding and Azure OpenAI), and a Foundry IQ (Azure AI Search) resource.
 
 ### Create a Microsoft Foundry resource and project
 
@@ -60,10 +60,10 @@ Content Understanding uses OpenAI models for analysis that are deployed in your 
 1. Ensure the **Enable auto-deployment** box is checked, then select **Next** and **Save** to create the configuration.
 1. Wait while it deploys the required models for Content Understanding.
 
-### Create an Azure AI Search resource
+### Create a Foundry IQ (Azure AI Search) resource
 
 1. In a new browser tab, open the [Azure portal](https://portal.azure.com) at `https://portal.azure.com` and sign in with your Azure credentials.
-1. Select **&#65291;Create a resource**, search for `Azure AI Search`, and create an **Azure AI Search** resource with the following settings:
+1. Select **&#65291;Create a resource**, search for `Foundry IQ (Azure AI Search)`, and create a **Foundry IQ (Azure AI Search)** resource with the following settings:
     - **Subscription**: *Your Azure subscription*
     - **Resource group**: *The same resource group as your Microsoft Foundry resource*
     - **Service name**: *A valid unique name*
@@ -77,9 +77,9 @@ You'll need the following values to configure the pipeline. Note them from the A
 
 - **Foundry endpoint**: From the parent resource tab you left open, copy the **Endpoint** from the **Overview** page (e.g., `https://<name>.services.ai.azure.com/`).
 - **Foundry API key**: From the same page, select **Resource Management** > **Keys and Endpoint** and copy one of the **Keys**.
-- **Azure AI Search endpoint**: From your AI Search resource's **Overview** page in the Azure portal (e.g., `https://<name>.search.windows.net`).
+- **Foundry IQ (Azure AI Search) endpoint**: From your Foundry IQ (Azure AI Search) resource's **Overview** page in the Azure portal (e.g., `https://<name>.search.windows.net`).
 - **Model deployments**: From the Foundry Home page, select **Build** > **Deployments** to view your deployed models. Note that there is a number at the end of your embedding model name, which you'll need to update in your `.env` file.
-- **Azure AI Search admin key**: From your AI Search resource's **Settings** > **Keys** page.
+- **Foundry IQ (Azure AI Search) admin key**: From your Foundry IQ (Azure AI Search) resource's **Settings** > **Keys** page.
 
     > **Note**: The Foundry endpoint and key are used for both Content Understanding and Azure OpenAI, since both services are included in the same Foundry resource.
 
@@ -118,8 +118,8 @@ You'll use Visual Studio Code as your development environment.
     - `FOUNDRY_KEY` — Your Microsoft Foundry resource API key
     - `AZURE_OPENAI_CHAT_DEPLOYMENT_NAME` — Your chat model deployment name (e.g., `gpt-4.1-######`)
     - `AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME` — Your embedding model deployment name (e.g., `text-embedding-3-large-######`)
-    - `AZURE_SEARCH_ENDPOINT` — Your Azure AI Search endpoint
-    - `AZURE_SEARCH_KEY` — Your Azure AI Search admin key
+    - `AZURE_SEARCH_ENDPOINT` — Your Foundry IQ (Azure AI Search) endpoint
+    - `AZURE_SEARCH_KEY` — Your Foundry IQ (Azure AI Search) admin key
 1. Save the file (**CTRL+S**).
 
 ### Download sample documents
@@ -156,17 +156,17 @@ The first step in the pipeline is to create an analyzer that will extract struct
 
 ## Step 2: Run the automated ingestion pipeline
 
-Now you'll run the automated ingestion pipeline. This single script handles the entire flow — extracting content with Content Understanding, generating vector embeddings with Azure OpenAI, and indexing into Azure AI Search. It also tracks which files have been processed so it can detect new or updated documents on subsequent runs.
+Now you'll run the automated ingestion pipeline. This single script handles the entire flow — extracting content with Content Understanding, generating vector embeddings with Azure OpenAI, and indexing into Foundry IQ (Azure AI Search). It also tracks which files have been processed so it can detect new or updated documents on subsequent runs.
 
 1. In VS Code, open the **ingest-pipeline.py** file.
 
 1. Review the code and notice how it:
     - **Tracks processed files** using a manifest (`processed_files.json`) that records the SHA-256 hash of each file. On each run, the pipeline compares the current hash of every file in the `data/` folder against the manifest, so only new or modified files are processed.
-    - **Ensures the search index exists** by calling `ensure_index()`, which creates or updates the Azure AI Search index with the required schema (text fields, a vector field, and HNSW vector search configuration).
+    - **Ensures the search index exists** by calling `ensure_index()`, which creates or updates the Foundry IQ (Azure AI Search) index with the required schema (text fields, a vector field, and HNSW vector search configuration).
     - **Extracts content** from each new file by submitting it to the Content Understanding analyzer via `begin_analyze_binary`, which returns markdown content and extracted fields (summary, key topics).
     - **Chunks the content** by splitting at paragraph boundaries with a 2000-character limit, keeping each chunk self-contained.
     - **Generates embeddings** for each chunk using the Azure OpenAI embedding model, producing a 3072-dimension vector for semantic search.
-    - **Indexes the chunks** into Azure AI Search using deterministic document IDs (based on the file name and chunk index), so re-ingesting an updated file replaces its old chunks.
+    - **Indexes the chunks** into Foundry IQ (Azure AI Search) using deterministic document IDs (based on the file name and chunk index), so re-ingesting an updated file replaces its old chunks.
     - Supports a `--watch` flag for continuous monitoring and a `--reset` flag to reprocess all files.
 
 1. In the VS Code terminal, run the pipeline:
@@ -204,7 +204,7 @@ With the content indexed, you can use a conversational agent that retrieves rele
 1. In VS Code, open the **rag-agent.py** file.
 
 1. Review the code, which:
-    - Creates an Azure AI Search client to retrieve documents.
+    - Creates a Foundry IQ (Azure AI Search) client to retrieve documents.
     - Creates an Azure OpenAI chat client.
     - Implements a retrieval function that performs hybrid search (combining keyword and vector search) to find the most relevant content chunks.
     - Constructs a prompt that includes the retrieved context and the user's question.
@@ -332,5 +332,5 @@ If you've finished working with the RAG pipeline, you should delete the resource
 ## More information
 
 - [Tutorial: Build a RAG solution with Content Understanding](https://learn.microsoft.com/azure/ai-services/content-understanding/tutorial/build-rag-solution)
-- [Retrieval-augmented generation in Azure AI Search](https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview)
+- [Retrieval-augmented generation in Foundry IQ (Azure AI Search)](https://learn.microsoft.com/azure/search/retrieval-augmented-generation-overview)
 - [Azure Content Understanding Python SDK](https://pypi.org/project/azure-ai-contentunderstanding/)
