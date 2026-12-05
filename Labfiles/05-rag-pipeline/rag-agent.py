@@ -7,7 +7,7 @@ from azure.search.documents.models import VectorizedQuery
 
 
 def main():
-    """RAG agent that answers questions using retrieved content from Azure AI Search."""
+    """RAG agent that answers questions using retrieved content from Foundry IQ (Azure AI Search)."""
 
     # Clear the console
     os.system('cls' if os.name == 'nt' else 'clear')
